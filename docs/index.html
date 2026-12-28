@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초간단 큰글씨시계 — 어르신도 한눈에 보이는 초대형 시계</title>
+<meta name="description" content="초간단 큰글씨시계: 초대형 디지털·아날로그 시계, 날짜와 요일, 5가지 고대비 테마, 음성으로 현재 시각 듣기, 큰 프리셋 타이머, 10개 언어 지원. 설정은 기기 내부에만 저장됩니다.">
+<style>
+  :root { --ground:#F4F7FB; --card:#FFFFFF; --text:#0B1220; --sub:#44505F; --muted:#7D8896; --blue:#1F6FEB; --blue-deep:#1558C0; --blue-soft:#E7F0FF; --mint:#0E9F6E; --mint-soft:#D9F7EA; --amber:#B45309; --amber-soft:#FFF0D6; --line:#E3E8EE; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; line-height:1.65; word-break:keep-all; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding: 4px 4px 24px; gap:12px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; }
+  .brand img { width:38px; height:38px; border-radius:12px; }
+  header nav a { color:var(--sub); text-decoration:none; font-size:14px; font-weight:600; margin-left:14px; }
+  .hero { background:var(--card); border-radius:28px; padding:40px 32px; text-align:center; box-shadow:0 2px 12px rgba(11,18,32,.05); }
+  .hero img.app { width:112px; height:112px; border-radius:28px; box-shadow:0 8px 24px rgba(31,111,235,.25); }
+  .hero h1 { font-size:38px; margin:18px 0 8px; letter-spacing:-.03em; }
+  .hero p { color:var(--sub); font-size:17px; margin:0 auto; max-width:600px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:20px; }
+  .badge { background:var(--ground); color:#3D4A5C; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; }
+  .badge.blue { background:var(--blue-soft); color:var(--blue-deep); }
+  .badge.mint { background:var(--mint-soft); color:#0B7A55; }
+  .badge.amber { background:var(--amber-soft); color:var(--amber); }
+  h2 { font-size:22px; letter-spacing:-.02em; margin:36px 4px 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .card { background:var(--card); border-radius:22px; padding:22px; box-shadow:0 2px 10px rgba(11,18,32,.04); }
+  .card .emoji { font-size:24px; }
+  .card h3 { font-size:17px; margin:10px 0 6px; letter-spacing:-.01em; }
+  .card p { margin:0; color:var(--sub); font-size:14px; }
+  .notice { background:var(--card); border-radius:22px; padding:22px; margin-top:12px; font-size:14px; color:var(--sub); }
+  .notice strong { color:var(--text); }
+  .links { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .links a { display:inline-block; background:var(--blue); color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:12px 18px; border-radius:14px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:36px; }
+  footer a { color:var(--sub); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="icon-512.png" alt="초간단 큰글씨시계 아이콘"> 초간단 큰글씨시계</div>
+    <nav>
+      <a href="contact.html">문의하기</a>
+      <a href="privacy-policy.html">개인정보처리방침</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <img class="app" src="icon-512.png" alt="초간단 큰글씨시계 앱 아이콘">
+    <h1>초간단 큰글씨시계</h1>
+    <p>어르신도 한눈에 읽는 초대형 시계. 날짜와 요일, 오전·오후, 시·분·초를 큼직하게 보여 주고, 화면을 누르면 탁상용 전체 화면 시계로 바뀝니다. 지금 시각은 큰 버튼으로 소리 내어 듣기도 합니다.</p>
+    <div class="badges">
+      <span class="badge blue">초대형 큰글씨</span>
+      <span class="badge">고대비 테마 5종</span>
+      <span class="badge amber">야간 탁상 모드</span>
+      <span class="badge mint">설정은 기기 내부에만</span>
+      <span class="badge">10개 언어 지원</span>
+      <span class="badge">무료 · 회원가입 없음</span>
+    </div>
+    <div class="links" style="justify-content:center">
+      <a href="privacy-policy.html">개인정보처리방침 보기</a>
+      <a href="contact.html" style="background:#E7F0FF;color:#1558C0">문의하기</a>
+    </div>
+  </section>
+
+  <h2>주요 기능</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="emoji">🕰️</div>
+      <h3>초대형 디지털 · 아날로그 시계</h3>
+      <p>시·분을 화면 가득 크게 보여 주고 초는 옆에 강조색으로 표시합니다. 설정에서 아날로그 시계로도 바꿀 수 있어요. 가로·세로 어느 방향에서도 남는 공간에 맞춰 자동으로 커지고 작아집니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">📅</div>
+      <h3>날짜 · 요일 · 오전/오후</h3>
+      <p>오늘 날짜와 요일을 그 언어 그대로 보여 주고, 오전·오후를 큼직한 글자로 알려 줍니다. 12시간제와 24시간제를 설정에서 고를 수 있고, 초·날짜 표시도 켜고 끌 수 있습니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🌙</div>
+      <h3>고대비 테마 5종 + 야간 밝기</h3>
+      <p>깔끔 화이트, 딥 블랙(야간 탁상), 블루, 그린/민트, 웜 앰버 테마를 제공합니다. 화면이 꺼지지 않게 항상 켜짐을 켜 두고, 야간 밝기를 10%~100%로 조절해 침실 탁상 시계로 딱 좋습니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🔊</div>
+      <h3>지금 시각 듣기</h3>
+      <p>큰 버튼 하나로 “지금은 오후 2시 10분입니다”처럼 현재 시각을 그 언어로 읽어 줍니다. 10개 언어를 지원합니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">⏱️</div>
+      <h3>초간단 큰글씨 타이머</h3>
+      <p>1분·3분·5분·10분·30분 큰 프리셋 버튼과 직접 설정(분·초). 초대형 카운트다운, 시작·일시정지·초기화, 종료하면 진동과 알림음으로 알려 줍니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">👓</div>
+      <h3>큰 글씨와 넉넉한 버튼</h3>
+      <p>글자 크기를 보통·크게·아주 크게로 바꿀 수 있고, 모든 버튼은 손가락으로 누르기 편한 큰 크기(52dp 이상)로 만들었습니다.</p>
+    </div>
+  </div>
+
+  <h2>개인정보와 광고</h2>
+  <div class="notice">
+    <p><strong>설정은 이 기기에만 저장됩니다.</strong> 회원가입도 로그인도 없고, 개발자는 이용자의 정보를 수집하지 않습니다.</p>
+    <p style="margin-top:8px">화면 아래에는 Google AdMob 배너 광고가 표시됩니다. 광고 게재를 위해 인터넷 권한과 광고 ID를 사용합니다.</p>
+    <p style="margin-top:8px">문의: 운영자 <strong>psdus</strong> · <a href="mailto:psdus0331@gmail.com">psdus0331@gmail.com</a></p>
+  </div>
+
+  <footer>© 2026 초간단 큰글씨시계 · <a href="contact.html">문의하기</a> · <a href="privacy-policy.html">개인정보처리방침</a></footer>
+</div>
+</body>
+</html>

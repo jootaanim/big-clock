@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default) -->
+<resources>
+    <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/big-clock/privacy-policy.html</string>
+    <string name="contact_page_url" translatable="false">https://jootaanim.github.io/big-clock/contact.html</string>
+    <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/0000000000</string>
+    <string name="app_version_label" translatable="false">v1.0.0</string>
+    <string name="operator_name" translatable="false">psdus</string>
+    <string name="contact_email" translatable="false">psdus0331@gmail.com</string>
+    <string name="app_package" translatable="false">com.jootaanim.bigclock</string>
+    <string name="app_name">Simple Big Clock</string>
+    <string name="tab_clock">Clock</string>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_settings">Settings</string>
+    <string name="clock_tap_hint">Tap the clock for full screen</string>
+    <string name="speak_time">Hear the time</string>
+    <string name="am">AM</string>
+    <string name="pm">PM</string>
+    <string name="am_speech">AM</string>
+    <string name="pm_speech">PM</string>
+    <string name="tts_time_format">The time is %2$d:%3$02d %1$s</string>
+    <string name="tts_unavailable">Voice guidance isn’t available on this device</string>
+    <string name="desc_clock_area">Current time</string>
+    <string name="clock_style_title">Clock style</string>
+    <string name="style_digital">Digital</string>
+    <string name="style_analog">Analog</string>
+    <string name="preset_minutes">%1$d min</string>
+    <string name="timer_custom">Custom</string>
+    <string name="timer_custom_title">Set timer</string>
+    <string name="timer_minutes">Minutes</string>
+    <string name="timer_seconds">Seconds</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_reset">Reset</string>
+    <string name="timer_finished">Time’s up!</string>
+    <string name="timer_ready">Choose a time and press Start</string>
+    <string name="timer_zero_error">Set at least 1 second</string>
+    <string name="settings_subtitle">Big clock settings</string>
+    <string name="font_size_title">Text size</string>
+    <string name="font_size_normal">Normal</string>
+    <string name="font_size_large">Large</string>
+    <string name="font_size_xlarge">Extra large</string>
+    <string name="theme_section">Color theme</string>
+    <string name="theme_white">Clean White</string>
+    <string name="theme_black">Deep Black</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_mint">Green Mint</string>
+    <string name="theme_amber">Warm Amber</string>
+    <string name="section_clock">Clock display</string>
+    <string name="toggle_24h">24-hour time</string>
+    <string name="toggle_seconds">Show seconds</string>
+    <string name="toggle_date">Show date and weekday</string>
+    <string name="section_screen">Screen</string>
+    <string name="toggle_keep_on">Keep screen on</string>
+    <string name="brightness_title">Night brightness</string>
+    <string name="brightness_value">%1$d%%</string>
+    <string name="section_language">Language</string>
+    <string name="language_label">App language</string>
+    <string name="language_system">System default</string>
+    <string name="dialog_language_title">Choose language</string>
+    <string name="btn_change">Change</string>
+    <string name="section_info">About</string>
+    <string name="contact_info_title">Contact · App info</string>
+    <string name="contact_intro">Questions or bug reports are welcome by email.</string>
+    <string name="contact_operator_label">Developer</string>
+    <string name="contact_email_label">Email</string>
+    <string name="contact_open_email">Send email</string>
+    <string name="contact_copy_email">Copy email</string>
+    <string name="contact_copy_done">Email address copied</string>
+    <string name="contact_copy_failed">Couldn’t copy</string>
+    <string name="contact_page">Contact page</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="app_version">App version</string>
+    <string name="local_only_notice">All settings are stored only on this device. No sign-up or login.</string>
+    <string name="admob_notice">A Google AdMob banner is shown at the bottom. Ads use internet access and the advertising ID.</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_ok">OK</string>
+    <string name="toast_cant_open_browser">Couldn’t open the browser</string>
+</resources>

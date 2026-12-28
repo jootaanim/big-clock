@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 다크 모드 기본 색(다이얼로그·기본 테마용) -->
+    <color name="ground">#101012</color>
+    <color name="card">#1C1C21</color>
+    <color name="text_primary">#F2F4F6</color>
+    <color name="text_secondary">#9AA3AE</color>
+    <color name="blue">#64A0FF</color>
+    <color name="blue_soft">#1B2A44</color>
+    <color name="white">#FFFFFF</color>
+</resources>
