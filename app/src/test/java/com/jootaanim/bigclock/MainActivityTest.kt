@@ -264,7 +264,7 @@ class MainActivityTest {
         assertNotNull(findTag(decor(act), "settings_screen"))
         assertNotNull(findTag(decor(act), "theme_white"))
         assertNotNull(findTag(decor(act), "app_version"))
-        assertEquals("v1.0.0", text(act, "app_version").text.toString())
+        assertEquals("v1.0.1", text(act, "app_version").text.toString())
 
         clickTag(decor(act), "tab_clock")
         assertEquals(MainActivity.TAB_CLOCK, act.tab)
@@ -492,6 +492,7 @@ class MainActivityTest {
             "btn_language", "btn_contact_info", "btn_privacy_policy", "brightness_slider",
             "theme_white", "theme_black", "theme_blue", "theme_mint", "theme_amber",
             "switch_24h", "switch_seconds", "switch_date", "switch_keep_on",
+            "remove_ads_price_btn", "remove_ads_restore_btn",
         )) {
             val v = findTag(decor(act), tag) ?: error("missing $tag")
             assertTrue("$tag height=${v.height}", v.height >= min)

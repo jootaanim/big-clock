@@ -137,10 +137,19 @@ class BrandingAndLocaleTest {
                 R.string.contact_email_label, R.string.privacy_policy, R.string.local_only_notice,
                 R.string.admob_notice, R.string.am, R.string.pm, R.string.tts_time_format,
                 R.string.timer_ready, R.string.timer_zero_error, R.string.clock_tap_hint,
+                R.string.remove_ads_title, R.string.remove_ads_sub, R.string.remove_ads_button,
+                R.string.remove_ads_done_badge, R.string.remove_ads_done_sub, R.string.remove_ads_restore,
+                R.string.remove_ads_play_note, R.string.remove_ads_status_connecting,
+                R.string.remove_ads_status_connected, R.string.remove_ads_status_unavailable,
+                R.string.remove_ads_status_product_unavailable, R.string.remove_ads_status_purchasing,
+                R.string.remove_ads_status_pending, R.string.remove_ads_status_purchased,
+                R.string.remove_ads_status_restored, R.string.remove_ads_status_restore_empty,
+                R.string.remove_ads_status_canceled, R.string.remove_ads_status_failed,
+                R.string.remove_ads_status_already_owned,
             )) {
                 assertTrue("non-blank $tag ${c.getString(id)}", c.getString(id).isNotBlank())
             }
-            assertEquals("v1.0.0", c.getString(R.string.app_version_label))
+            assertEquals("v1.0.1", c.getString(R.string.app_version_label))
             assertEquals("psdus", c.getString(R.string.operator_name))
             assertEquals("psdus0331@gmail.com", c.getString(R.string.contact_email))
             assertTrue(
