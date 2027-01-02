@@ -147,7 +147,7 @@ class MainActivityTest {
         val act = launchMain()
         layoutActivity(act)
         assertEquals(View.VISIBLE, act.tabBar.visibility)
-        assertNotNull(findTag(decor(act), "btn_info_header"))
+        assertNull(findTag(decor(act), "btn_info_header"))
         assertNotNull(findTag(decor(act), "btn_speak"))
 
         clickTag(decor(act), "clock_area")
@@ -155,7 +155,6 @@ class MainActivityTest {
         assertEquals(View.GONE, act.tabBar.visibility)
         assertEquals(View.GONE, findTag(decor(act), "clock_header")!!.visibility)
         assertEquals(View.GONE, findTag(decor(act), "clock_controls")!!.visibility)
-        assertFalse(findTag(decor(act), "btn_info_header")!!.isShown)
         assertFalse(findTag(decor(act), "btn_speak")!!.isShown)
         assertFalse(findTag(decor(act), "clock_tap_hint")!!.isShown)
         layoutActivity(act)
@@ -168,7 +167,6 @@ class MainActivityTest {
         assertEquals(View.VISIBLE, findTag(decor(act), "clock_header")!!.visibility)
         assertEquals(View.VISIBLE, findTag(decor(act), "clock_controls")!!.visibility)
         layoutActivity(act)
-        assertTrue(findTag(decor(act), "btn_info_header")!!.isShown)
         assertTrue(findTag(decor(act), "btn_speak")!!.isShown)
         assertTrue(act.pageHost.height < 1920)
     }
@@ -264,7 +262,7 @@ class MainActivityTest {
         assertNotNull(findTag(decor(act), "settings_screen"))
         assertNotNull(findTag(decor(act), "theme_white"))
         assertNotNull(findTag(decor(act), "app_version"))
-        assertEquals("v1.0.1", text(act, "app_version").text.toString())
+        assertEquals("v1.0.2", text(act, "app_version").text.toString())
 
         clickTag(decor(act), "tab_clock")
         assertEquals(MainActivity.TAB_CLOCK, act.tab)
@@ -387,9 +385,14 @@ class MainActivityTest {
     // ───────────── 문의하기 · 앱 정보 ─────────────
 
     @Test
-    fun infoDialog_headerAndSettings_showsContactDetailsAndActions() {
+    fun infoDialog_settingsRow_showsContactDetailsAndActions() {
         val act = launchMain()
-        clickTag(decor(act), "btn_info_header")
+        // 가이드 15번 — 헤더 ⓘ 버튼은 없고, 설정 탭의 ‘문의하기 · 앱 정보’ 행에서만 연다.
+        assertNull(findTag(decor(act), "btn_info_header"))
+        clickTag(decor(act), "tab_settings")
+        assertNotNull(findTag(decor(act), "btn_contact_info"))
+        assertNotNull(findTag(decor(act), "btn_privacy_policy"))
+        clickTag(decor(act), "btn_contact_info")
         idle()
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
         assertTrue(dialog.isShowing)
@@ -415,16 +418,6 @@ class MainActivityTest {
         assertEquals(Intent.ACTION_SENDTO, started.action)
         assertEquals("mailto:psdus0331@gmail.com", started.data.toString())
         dialog.dismiss()
-
-        // 설정 → 문의하기 · 앱 정보 로도 같은 다이얼로그가 열린다
-        clickTag(decor(act), "tab_settings")
-        assertNotNull(findTag(decor(act), "btn_contact_info"))
-        assertNotNull(findTag(decor(act), "btn_privacy_policy"))
-        clickTag(decor(act), "btn_contact_info")
-        idle()
-        val second = ShadowDialog.getLatestDialog()
-        assertNotNull(second)
-        assertTrue(second.isShowing)
     }
 
     // ───────────── 음성으로 현재 시각 읽기 ─────────────
@@ -468,7 +461,7 @@ class MainActivityTest {
         val act = launchMain()
         layoutActivity(act)
         val min = act.dp(52f)
-        for (tag in listOf("btn_speak", "btn_info_header", "tab_clock", "tab_timer", "tab_settings", "clock_area")) {
+        for (tag in listOf("btn_speak", "tab_clock", "tab_timer", "tab_settings", "clock_area")) {
             val v = findTag(decor(act), tag)!!
             assertTrue("$tag height=${v.height}", v.height >= min)
             assertTrue("$tag width=${v.width}", v.width >= min)
@@ -492,7 +485,7 @@ class MainActivityTest {
             "btn_language", "btn_contact_info", "btn_privacy_policy", "brightness_slider",
             "theme_white", "theme_black", "theme_blue", "theme_mint", "theme_amber",
             "switch_24h", "switch_seconds", "switch_date", "switch_keep_on",
-            "remove_ads_price_btn", "remove_ads_restore_btn",
+            "btn_share_app", "btn_dev_apps",
         )) {
             val v = findTag(decor(act), tag) ?: error("missing $tag")
             assertTrue("$tag height=${v.height}", v.height >= min)

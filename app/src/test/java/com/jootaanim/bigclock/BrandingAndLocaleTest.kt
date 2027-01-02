@@ -137,19 +137,13 @@ class BrandingAndLocaleTest {
                 R.string.contact_email_label, R.string.privacy_policy, R.string.local_only_notice,
                 R.string.admob_notice, R.string.am, R.string.pm, R.string.tts_time_format,
                 R.string.timer_ready, R.string.timer_zero_error, R.string.clock_tap_hint,
-                R.string.remove_ads_title, R.string.remove_ads_sub, R.string.remove_ads_button,
-                R.string.remove_ads_done_badge, R.string.remove_ads_done_sub, R.string.remove_ads_restore,
-                R.string.remove_ads_play_note, R.string.remove_ads_status_connecting,
-                R.string.remove_ads_status_connected, R.string.remove_ads_status_unavailable,
-                R.string.remove_ads_status_product_unavailable, R.string.remove_ads_status_purchasing,
-                R.string.remove_ads_status_pending, R.string.remove_ads_status_purchased,
-                R.string.remove_ads_status_restored, R.string.remove_ads_status_restore_empty,
-                R.string.remove_ads_status_canceled, R.string.remove_ads_status_failed,
-                R.string.remove_ads_status_already_owned,
+                R.string.section_share_more, R.string.btn_share_app, R.string.btn_dev_apps,
+                R.string.share_app_tagline, R.string.share_app_message,
+                R.string.share_app_chooser_title, R.string.toast_share_app_failed,
             )) {
                 assertTrue("non-blank $tag ${c.getString(id)}", c.getString(id).isNotBlank())
             }
-            assertEquals("v1.0.1", c.getString(R.string.app_version_label))
+            assertEquals("v1.0.2", c.getString(R.string.app_version_label))
             assertEquals("psdus", c.getString(R.string.operator_name))
             assertEquals("psdus0331@gmail.com", c.getString(R.string.contact_email))
             assertTrue(
@@ -177,7 +171,7 @@ class BrandingAndLocaleTest {
         // 기본 파일에만 있는 non-translatable 키
         val untranslated = setOf(
             "privacy_policy_url", "contact_page_url", "admob_banner_unit_id", "app_version_label",
-            "operator_name", "contact_email", "app_package",
+            "operator_name", "contact_email", "app_package", "play_store_url", "dev_page_url",
         )
         val rawDefault = stringKeys(File(res, "values/strings.xml"))
         assertTrue("default keys >= 70 (${rawDefault.size})", rawDefault.size >= 70)

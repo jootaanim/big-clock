@@ -22,7 +22,7 @@ internal fun MainActivity.buildClockScreen(): View {
         tag = "clock_screen"
     }
 
-    val header = buildHeader(getString(R.string.app_name), withInfo = true).apply {
+    val header = buildHeader(getString(R.string.app_name)).apply {
         tag = "clock_header"
         visibility = if (isFullscreen) View.GONE else View.VISIBLE
     }

@@ -1,5 +1,6 @@
 package com.jootaanim.bigclock
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -40,6 +41,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import java.time.LocalDateTime
 import java.util.Locale
 
@@ -59,17 +61,6 @@ class MainActivity : AppCompatActivity() {
     internal lateinit var tabBar: LinearLayout
     internal var bannerAdView: AdView? = null
     internal val tabViews = ArrayList<TextView>()
-
-    // 인앱 결제: 광고 제거 (remove_ads, 1회성 영구 · v1.0.1)
-    internal lateinit var billing: BillingManager
-    internal var adsRemoved: Boolean = false
-    internal var removeAdsCard: LinearLayout? = null
-    internal var removeAdsBadge: TextView? = null
-    internal var removeAdsSub: TextView? = null
-    internal var removeAdsPriceBtn: TextView? = null
-    internal var removeAdsRestoreBtn: TextView? = null
-    internal var removeAdsPlayNote: TextView? = null
-    internal var removeAdsStatus: TextView? = null
 
     // 시계 탭 뷰 참조(매 초 갱신)
     internal var headerRow: LinearLayout? = null
@@ -136,12 +127,6 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         store = SettingsStore(this)
         settings = store.load()
-        adsRemoved = AdFreeStore.isAdFree(this)
-        billing = BillingManager(this, object : BillingManager.Listener {
-            override fun onBillingStateChanged(state: BillingManager.State) {
-                this@MainActivity.onBillingStateChanged(state)
-            }
-        })
 
         timerEngine = CountdownTimerEngine { timerNow() }
         timerEngine.set(SettingsStore.DEFAULT_TIMER_MS)
@@ -170,11 +155,7 @@ class MainActivity : AppCompatActivity() {
         applyWindowSettings()
         render()
         setupBanner()
-        if (billingEnabled()) billing.start()
     }
-
-    /** 스토어용 빌드는 true, 광고 없는 개인용 빌드는 false로 두어 결제 UI를 분리한다. */
-    internal fun billingEnabled(): Boolean = resources.getBoolean(R.bool.billing_enabled)
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -201,9 +182,7 @@ class MainActivity : AppCompatActivity() {
             updateTimerUi()
             if (snap.running) startTimerTicker()
         }
-        if (!adsRemoved && bannerLoaded && !(isFullscreen && tab == TAB_CLOCK)) bannerAdView?.resume()
-        // 앱으로 돌아올 때마다 Play 구매 내역을 다시 확인해 기기 변경·재설치 구매를 자동 복원한다.
-        if (::billing.isInitialized && billingEnabled()) billing.onResume()
+        if (bannerLoaded && !(isFullscreen && tab == TAB_CLOCK)) bannerAdView?.resume()
     }
 
     override fun onPause() {
@@ -223,7 +202,6 @@ class MainActivity : AppCompatActivity() {
         tts = null
         bannerAdView?.destroy()
         bannerAdView = null
-        if (::billing.isInitialized) billing.destroy()
         super.onDestroy()
     }
 
@@ -314,13 +292,6 @@ class MainActivity : AppCompatActivity() {
         if (!::pageHost.isInitialized) return
         applyChrome()
         pageHost.removeAllViews()
-        removeAdsCard = null
-        removeAdsBadge = null
-        removeAdsSub = null
-        removeAdsPriceBtn = null
-        removeAdsRestoreBtn = null
-        removeAdsPlayNote = null
-        removeAdsStatus = null
         headerRow = null
         clockArea = null
         clockDate = null
@@ -402,7 +373,7 @@ class MainActivity : AppCompatActivity() {
         headerRow?.visibility = if (on) View.GONE else View.VISIBLE
         clockControls?.visibility = if (on) View.GONE else View.VISIBLE
         tabBar.visibility = if (on) View.GONE else View.VISIBLE
-        bannerSlot.visibility = if (on || !bannerLoaded || adsRemoved) View.GONE else View.VISIBLE
+        bannerSlot.visibility = if (on || !bannerLoaded) View.GONE else View.VISIBLE
         applyInsetsPadding()
         try {
             val controller = WindowCompat.getInsetsController(window, window.decorView)
@@ -417,7 +388,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (on) {
             bannerAdView?.pause()
-        } else if (bannerLoaded && !adsRemoved) {
+        } else if (bannerLoaded) {
             bannerAdView?.resume()
         }
     }
@@ -634,6 +605,45 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ───────────────────────── 앱 공유 · 개발자의 다른 앱 보기 (가이드 14번) ─────────────────────────
+
+    /** ‘앱 공유하기’ — 앱 이름·간단 소개·Play 스토어 링크를 담은 공유 인텐트. */
+    internal fun buildShareAppIntent(): Intent {
+        val text = getString(
+            R.string.share_app_message,
+            getString(R.string.app_name),
+            getString(R.string.share_app_tagline),
+            getString(R.string.play_store_url),
+        )
+        return Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name))
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+    }
+
+    /** ‘앱 공유하기’ — 시스템 공유 시트를 연다. 공유할 앱이 없으면 안내만 띄운다. */
+    internal fun shareApp() {
+        try {
+            startActivity(Intent.createChooser(buildShareAppIntent(), getString(R.string.share_app_chooser_title)))
+        } catch (_: ActivityNotFoundException) {
+            toast(getString(R.string.toast_share_app_failed))
+        }
+    }
+
+    /** ‘개발자의 다른 앱 보기’ — 개발자 페이지를 브라우저로 여는 인텐트. */
+    internal fun buildMoreAppsIntent(): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.dev_page_url)))
+
+    /** ‘개발자의 다른 앱 보기’ — 브라우저가 없으면 안내만 띄운다. */
+    internal fun openMoreApps() {
+        try {
+            startActivity(buildMoreAppsIntent())
+        } catch (_: ActivityNotFoundException) {
+            toast(getString(R.string.toast_cant_open_browser))
+        }
+    }
+
     // ───────────────────────── 문의 · 정보 ─────────────────────────
 
     internal fun openUrl(url: String) {
@@ -680,16 +690,21 @@ class MainActivity : AppCompatActivity() {
 
     // ───────────────────────── 하단 광고 (Google AdMob) ─────────────────────────
 
+    /**
+     * 가이드 13번 — 18세 이상 성인 광고 제외.
+     * 모든 광고 요청의 최대 광고 콘텐츠 등급을 전체이용가(`MAX_AD_CONTENT_RATING_G`)로 잠근다.
+     * 반드시 `MobileAds.initialize(...)` 호출 ‘직전’에 전역으로 설정한다.
+     */
+    internal fun adRequestConfiguration(): RequestConfiguration =
+        RequestConfiguration.Builder()
+            .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
+            .build()
+
     private fun setupBanner() {
-        // 광고 제거를 구매했으면(오프라인 캐시 포함) 배너를 새로 불러오지 않고 슬롯을 접는다.
-        if (adsRemoved || AdFreeStore.isAdFree(this)) {
-            adsRemoved = true
-            bannerLoaded = false
-            bannerSlot.visibility = View.GONE
-            return
-        }
         if (isTestEnvironment()) return
         try {
+            // 가이드 13번 — initialize 직전에 전역 RequestConfiguration(G 등급 상한)을 적용한다.
+            MobileAds.setRequestConfiguration(adRequestConfiguration())
             MobileAds.initialize(this) {}
             val widthDp = resources.configuration.screenWidthDp
             val adView = AdView(this).apply {
@@ -700,12 +715,6 @@ class MainActivity : AppCompatActivity() {
                 )
                 adListener = object : AdListener() {
                     override fun onAdLoaded() {
-                        // 로드가 끝나는 사이에 광고 제거를 구매했을 수 있다 — 다시 보이지 않게 차단한다.
-                        if (adsRemoved || AdFreeStore.isAdFree(this@MainActivity)) {
-                            bannerLoaded = false
-                            bannerSlot.visibility = View.GONE
-                            return
-                        }
                         bannerLoaded = true
                         if (!(isFullscreen && tab == TAB_CLOCK)) bannerSlot.visibility = View.VISIBLE
                     }
@@ -734,11 +743,6 @@ class MainActivity : AppCompatActivity() {
 
     /** 테스트용 — 실제 AdView 없이 배너 슬롯을 모의 높이로 펼쳐 비겹침 레이아웃을 검증한다. */
     internal fun showMockBanner(heightDp: Int) {
-        if (adsRemoved || AdFreeStore.isAdFree(this)) {
-            bannerLoaded = false
-            bannerSlot.visibility = View.GONE
-            return
-        }
         bannerLoaded = true
         bannerAdContainer.removeAllViews()
         val mock = View(this).apply {
@@ -747,113 +751,6 @@ class MainActivity : AppCompatActivity() {
         }
         bannerAdContainer.addView(mock)
         bannerSlot.visibility = if (isFullscreen && tab == TAB_CLOCK) View.GONE else View.VISIBLE
-    }
-
-    // ───────────────────────── 인앱 결제: 광고 제거 (remove_ads) ─────────────────────────
-
-    /** 설정 화면 '광고 제거' 가격 버튼 — Play 결제 화면을 연다. */
-    internal fun requestRemoveAdsPurchase() {
-        if (::billing.isInitialized) billing.buy(this)
-    }
-
-    /** 설정 화면 '구매 복원' 버튼 — Play 구매 내역을 다시 조회한다. */
-    internal fun requestRemoveAdsRestore() {
-        if (::billing.isInitialized) billing.restore()
-    }
-
-    /** BillingManager 상태가 바뀔 때마다 호출 — 구매 즉시 배너를 숨기고 설정 화면의 결제 카드를 갱신한다. */
-    internal fun onBillingStateChanged(state: BillingManager.State) {
-        if (state.adFree && !adsRemoved) {
-            hideBannerForAdFree()
-        } else if (!state.adFree && adsRemoved) {
-            // 환불·취소로 Play 구매 내역이 사라진 것이 확인된 경우 — 광고를 다시 불러온다.
-            adsRemoved = false
-            if (bannerAdView == null) setupBanner()
-            applyFullscreenState()
-        }
-        renderRemoveAdsCard()
-        if (state.status == BillingManager.Status.PURCHASED) {
-            toast(getString(R.string.remove_ads_status_purchased))
-        }
-    }
-
-    /** 광고 제거 구매가 확인되면 배너 영역을 즉시 숨기고 다시 로드되지 않게 막는다. */
-    private fun hideBannerForAdFree() {
-        adsRemoved = true
-        bannerLoaded = false
-        bannerSlot.visibility = View.GONE
-        val ad = bannerAdView
-        if (ad != null) {
-            try {
-                ad.destroy()
-            } catch (_: Throwable) {
-                // 이미 해제된 AdView 정리는 실패해도 화면을 막지 않는다.
-            }
-        }
-        bannerAdView = null
-        try {
-            bannerAdContainer.removeAllViews()
-        } catch (_: Throwable) {
-            // 배너 뷰 정리 실패가 화면을 막지 않는다.
-        }
-    }
-
-    /** 설정 화면의 '광고 제거' 카드 상태를 갱신한다 — 구매 전에는 가격 버튼+구매 복원, 구매 후에는 완료 배지. */
-    internal fun renderRemoveAdsCard() {
-        val card = removeAdsCard ?: return
-        if (!billingEnabled() || !::billing.isInitialized) {
-            card.visibility = View.GONE
-            return
-        }
-        val p = palette()
-        val st = billing.state
-        val price = st.priceText.ifBlank { AdFreeStore.DEFAULT_PRICE }
-        removeAdsBadge?.visibility = if (st.adFree) View.VISIBLE else View.GONE
-        removeAdsSub?.text = getString(if (st.adFree) R.string.remove_ads_done_sub else R.string.remove_ads_sub)
-        removeAdsPriceBtn?.apply {
-            visibility = if (st.adFree) View.GONE else View.VISIBLE
-            text = getString(R.string.remove_ads_button, price)
-            val enabled = st.status != BillingManager.Status.PURCHASING
-            isEnabled = enabled
-            alpha = if (enabled) 1f else 0.6f
-        }
-        removeAdsRestoreBtn?.apply {
-            val enabled = st.status != BillingManager.Status.PURCHASING && st.status != BillingManager.Status.CONNECTING
-            isEnabled = enabled
-            alpha = if (enabled) 1f else 0.6f
-        }
-        val msg = removeAdsStatusMessage(st)
-        removeAdsStatus?.apply {
-            visibility = if (msg == null) View.GONE else View.VISIBLE
-            text = msg ?: ""
-            setTextColor(when (st.status) {
-                BillingManager.Status.PURCHASED,
-                BillingManager.Status.RESTORED,
-                BillingManager.Status.CONNECTED -> p.accent
-                BillingManager.Status.CANCELED,
-                BillingManager.Status.RESTORE_EMPTY,
-                BillingManager.Status.UNAVAILABLE -> p.textSecondary
-                BillingManager.Status.FAILED,
-                BillingManager.Status.PRODUCT_UNAVAILABLE -> p.text
-                else -> p.textSecondary
-            })
-        }
-    }
-
-    private fun removeAdsStatusMessage(st: BillingManager.State): String? = when (st.status) {
-        BillingManager.Status.IDLE -> null
-        BillingManager.Status.CONNECTING -> getString(R.string.remove_ads_status_connecting)
-        BillingManager.Status.CONNECTED -> getString(R.string.remove_ads_status_connected)
-        BillingManager.Status.UNAVAILABLE -> getString(R.string.remove_ads_status_unavailable)
-        BillingManager.Status.PRODUCT_UNAVAILABLE -> getString(R.string.remove_ads_status_product_unavailable)
-        BillingManager.Status.PURCHASING -> getString(R.string.remove_ads_status_purchasing)
-        BillingManager.Status.PENDING -> getString(R.string.remove_ads_status_pending)
-        BillingManager.Status.PURCHASED -> getString(R.string.remove_ads_status_purchased)
-        BillingManager.Status.RESTORED -> getString(R.string.remove_ads_status_restored)
-        BillingManager.Status.RESTORE_EMPTY -> getString(R.string.remove_ads_status_restore_empty)
-        BillingManager.Status.CANCELED -> getString(R.string.remove_ads_status_canceled)
-        BillingManager.Status.FAILED -> getString(R.string.remove_ads_status_failed)
-        BillingManager.Status.ALREADY_OWNED -> getString(R.string.remove_ads_status_already_owned)
     }
 
     // ───────────────────────── 기본 레이아웃 ─────────────────────────
@@ -940,8 +837,11 @@ class MainActivity : AppCompatActivity() {
         return root
     }
 
-    /** 상단 헤더 — 왼쪽 제목, 오른쪽 ⓘ(앱 정보·문의) 버튼. */
-    internal fun buildHeader(title: String, withInfo: Boolean = true): LinearLayout {
+    /**
+     * 상단 헤더 — 제목만 둔다.
+     * 가이드 15번 — 오른쪽 위 ⓘ(정보) · 문의 버튼은 두지 않는다(문의하기는 설정 탭에서 연다).
+     */
+    internal fun buildHeader(title: String): LinearLayout {
         val p = palette()
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -952,27 +852,8 @@ class MainActivity : AppCompatActivity() {
         }
         row.addView(
             styledText(title, 18f, p.text, bold = true).apply { tag = "header_title" },
-            LinearLayout.LayoutParams(0, WRAP, 1f),
+            LinearLayout.LayoutParams(WRAP, WRAP),
         )
-        if (withInfo) {
-            val info = TextView(this).apply {
-                text = "i"
-                gravity = Gravity.CENTER
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-                setTextColor(p.accent)
-                typeface = boldTypeface()
-                includeFontPadding = false
-                isClickable = true
-                isFocusable = true
-                contentDescription = getString(R.string.contact_info_title)
-                tag = "btn_info_header"
-                background = rippleBg(p.accentSoft, 26f, p.ripple)
-                minimumWidth = dp(52f)
-                minimumHeight = dp(52f)
-                setOnClickListener { showInfoDialog() }
-            }
-            row.addView(info, LinearLayout.LayoutParams(dp(52f), dp(52f)))
-        }
         return row
     }
 

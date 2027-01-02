@@ -23,7 +23,7 @@ internal fun MainActivity.buildTimerScreen(): View {
         setPadding(dp(14f), dp(2f), dp(14f), dp(14f))
         tag = "timer_screen"
     }
-    col.addView(buildHeader(getString(R.string.tab_timer), withInfo = true), matchWrap())
+    col.addView(buildHeader(getString(R.string.tab_timer)), matchWrap())
 
     val time = AppCompatTextView(this).apply {
         gravity = Gravity.CENTER

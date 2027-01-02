@@ -13,7 +13,7 @@ import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-/** ‘설정’ 화면 — 글자 크기·색상 테마·표시 방식·화면·언어·문의/앱 정보. */
+/** ‘설정’ 화면 — 앱 공유 · 글자 크기 · 색상 테마 · 표시 방식 · 화면 · 언어 · 문의/앱 정보. */
 internal fun MainActivity.buildSettingsScreen(): View {
     val p = palette()
     val col = LinearLayout(this).apply {
@@ -28,26 +28,34 @@ internal fun MainActivity.buildSettingsScreen(): View {
         },
         matchWrap(),
     )
-    col.addView(
-        styledText(getString(R.string.settings_subtitle), 12.5f, p.textSecondary).apply {
-            setPadding(0, dp(4f), 0, 0)
-        },
-        matchWrap(),
-    )
-
-    // 광고 제거(인앱 결제) 카드 — 개인용 무광고 빌드(billing_enabled=false)에는 나오지 않는다.
-    var nextTop = dp(12f)
-    if (billingEnabled()) {
-        col.addView(buildRemoveAdsCard(), matchWrap().apply { topMargin = nextTop })
-        nextTop = dp(10f)
-    }
-    col.addView(buildFontSizeCard(), matchWrap().apply { topMargin = nextTop })
+    // 가이드 16번 — 설정 헤더 부제(settings_subtitle)는 제목만으로 충분해 표시하지 않는다.
+    // 가이드 14번 — ‘앱 공유하기’ · ‘개발자의 다른 앱 보기’ 카드를 설정 탭 제일 위(헤더 바로 아래 첫 카드)에 둔다.
+    col.addView(buildShareMoreCard(), matchWrap().apply { topMargin = dp(12f) })
+    col.addView(buildFontSizeCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildThemeCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildClockDisplayCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildScreenCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildLanguageCard(), matchWrap().apply { topMargin = dp(10f) })
     col.addView(buildInfoCard(), matchWrap().apply { topMargin = dp(10f) })
     return col
+}
+
+// ───────────────────────── 앱 공유 · 개발자의 다른 앱 보기 (가이드 14번) ─────────────────────────
+
+private fun MainActivity.buildShareMoreCard(): View {
+    val p = palette()
+    val card = sectionCard(getString(R.string.section_share_more), "settings_share_more_card")
+    // 가이드 16번 — 제목만 봐도 기능을 아는 행에는 회색 부제를 넣지 않는다.
+    card.addView(
+        linkRow(getString(R.string.btn_share_app), "btn_share_app", p.accent) { shareApp() },
+        matchWrap(),
+    )
+    card.addView(cardDivider())
+    card.addView(
+        linkRow(getString(R.string.btn_dev_apps), "btn_dev_apps", p.text) { openMoreApps() },
+        matchWrap(),
+    )
+    return card
 }
 
 private fun MainActivity.sectionCard(title: String, tag: String): LinearLayout {
@@ -167,82 +175,6 @@ private fun MainActivity.toggleRow(
     row.addView(sw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     row.setOnClickListener { sw.toggle() }
     return row
-}
-
-// ───────────────────────── 광고 제거 (인앱 결제) ─────────────────────────
-
-private fun MainActivity.buildRemoveAdsCard(): View {
-    val p = palette()
-    val card = sectionCard(getString(R.string.remove_ads_title), "remove_ads_card")
-    removeAdsCard = card
-
-    val badge = styledText(getString(R.string.remove_ads_done_badge), 12.5f, p.accent, bold = true).apply {
-        gravity = Gravity.CENTER
-        includeFontPadding = false
-        setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-        background = rounded(p.accentSoft, 14f)
-        visibility = View.GONE
-        tag = "remove_ads_badge"
-    }
-    card.addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10f) })
-    removeAdsBadge = badge
-
-    val sub = styledText(getString(R.string.remove_ads_sub), 13f, p.textSecondary).apply {
-        setLineSpacing(0f, 1.35f)
-        tag = "remove_ads_sub"
-    }
-    card.addView(sub, matchWrap().apply { bottomMargin = dp(14f) })
-    removeAdsSub = sub
-
-    val priceBtn = pillButton(
-        text = getString(R.string.remove_ads_button, AdFreeStore.DEFAULT_PRICE),
-        textColor = p.onAccent,
-        bg = p.accent,
-        tag = "remove_ads_price_btn",
-        heightDp = 52f,
-        radiusDp = 16f,
-        sizeSp = 15f,
-        hPadDp = 14f,
-        rippleColor = p.ripple,
-    )
-    priceBtn.setOnClickListener { requestRemoveAdsPurchase() }
-    card.addView(priceBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)))
-    removeAdsPriceBtn = priceBtn
-
-    val restoreBtn = pillButton(
-        text = getString(R.string.remove_ads_restore),
-        textColor = p.text,
-        bg = p.bg,
-        strokeColor = p.divider,
-        tag = "remove_ads_restore_btn",
-        heightDp = 52f,
-        radiusDp = 16f,
-        sizeSp = 14.5f,
-        hPadDp = 14f,
-        rippleColor = p.ripple,
-    )
-    restoreBtn.setOnClickListener { requestRemoveAdsRestore() }
-    card.addView(restoreBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)).apply { topMargin = dp(8f) })
-    removeAdsRestoreBtn = restoreBtn
-
-    val note = hintText(getString(R.string.remove_ads_play_note), "remove_ads_play_note").apply {
-        gravity = Gravity.CENTER_HORIZONTAL
-        setPadding(0, dp(10f), 0, 0)
-    }
-    card.addView(note, matchWrap())
-    removeAdsPlayNote = note
-
-    val status = styledText("", 12.5f, p.accent, bold = true).apply {
-        gravity = Gravity.CENTER_HORIZONTAL
-        setPadding(0, dp(8f), 0, 0)
-        visibility = View.GONE
-        tag = "remove_ads_status"
-    }
-    card.addView(status, matchWrap())
-    removeAdsStatus = status
-
-    renderRemoveAdsCard()
-    return card
 }
 
 // ───────────────────────── 글자 크기 ─────────────────────────
@@ -468,9 +400,8 @@ private fun MainActivity.buildInfoCard(): View {
     card.addView(contact, matchWrap())
     card.addView(cardDivider())
 
-    val privacy = actionRow(
+    val privacy = linkRow(
         title = getString(R.string.privacy_policy),
-        sub = getString(R.string.privacy_policy_url),
         tag = "btn_privacy_policy",
         tint = p.accent,
     ) { openPrivacyPolicy() }
@@ -528,5 +459,32 @@ private fun MainActivity.actionRow(
             maxLines = 1
         }
     )
+    return row
+}
+
+/** 제목 한 줄짜리 링크 행 — 회색 부제 없이 제목과 화살표만 둔다(가이드 16번). */
+private fun MainActivity.linkRow(
+    title: String,
+    tag: String,
+    tint: Int,
+    onClick: () -> Unit,
+): View {
+    val p = palette()
+    val row = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(52f)
+        isClickable = true
+        isFocusable = true
+        this.tag = tag
+        background = rippleBg(p.bgAlt, 12f, p.ripple)
+        setOnClickListener { onClick() }
+        setPadding(dp(2f), 0, dp(2f), 0)
+    }
+    row.addView(
+        styledText(title, 15f, tint, bold = true),
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+    )
+    row.addView(styledText("›", 18f, p.textSecondary, bold = true))
     return row
 }
